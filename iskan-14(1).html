@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>حاسبة الإسكان الاجتماعي — الإعلان ١٤</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a6638;--green2:#23a455;--green3:#e8f5ee;
+  --red:#c0392b;--rpale:#fdecea;
+  --gold:#b8860b;--gold2:#fef9ec;
+  --blue:#1a4080;--bpale:#e8f0fc;
+  --purple:#5b2d8e;--ppale:#f0eaf8;
+  --bg:#f0ede8;--card:#fff;--border:#d8d3ca;
+  --muted:#6e6256;--shadow:0 3px 18px rgba(0,0,0,.08)
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(150deg,#1a6638 0%,#124d2a 60%,#0c3318 100%);color:#fff;padding:20px 16px 16px;text-align:center;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E")}
+.hdr .flag{font-size:24px;display:block;margin-bottom:4px;position:relative}
+.hdr h1{font-size:17px;font-weight:900;line-height:1.35;position:relative}
+.hdr .sub{font-size:10.5px;color:rgba(255,255,255,.6);margin-top:3px;position:relative}
+.badges{display:flex;justify-content:center;gap:5px;margin-top:9px;flex-wrap:wrap;position:relative}
+.badge{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 9px;font-size:10px;color:rgba(255,255,255,.88)}
+/* Disclaimer banner */
+.disclaimer-bar{background:#7a1a1a;color:#ffd5d5;font-size:10.5px;text-align:center;padding:7px 14px;line-height:1.6;position:relative}
+.disclaimer-bar strong{color:#ffa0a0}
+
+/* ── TABS ── */
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.tab{flex:1;padding:11px 3px;text-align:center;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:700;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:color .2s,border-color .2s;line-height:1.3}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ── LAYOUT ── */
+.wrap{max-width:520px;margin:0 auto;padding:12px 11px 60px}
+
+/* ── CARD ── */
+.card{background:var(--card);border-radius:14px;padding:15px 13px;margin-bottom:11px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.ctitle{font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:12px;padding-bottom:7px;border-bottom:2px solid var(--green3);display:flex;align-items:center;gap:5px}
+
+/* ── FIELDS ── */
+.field{margin-bottom:11px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:'Cairo',sans-serif;font-size:15px;background:#fafaf8;color:#1a1a1a;direction:rtl;-webkit-appearance:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(35,164,85,.12);background:#fff}
+.hint{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.hint.ok{color:var(--green)}.hint.warn{color:var(--gold)}.hint.err{color:var(--red)}
+.req{color:var(--red)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── PILLS ── */
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{flex:1;min-width:55px;padding:8px 4px;text-align:center;border:1.5px solid var(--border);border-radius:9px;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;background:#fafaf8;color:var(--muted);transition:all .2s}
+.pill.on{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 2px 8px rgba(26,102,56,.22)}
+
+/* ── RISK BADGE ── */
+.risk-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:6px}
+.risk-badge.low{background:#e8f5ee;color:#1a6638;border:1px solid #9ed4b2}
+.risk-badge.med{background:#fef9ec;color:#b8860b;border:1px solid #f0d080}
+.risk-badge.high{background:#fdecea;color:#c0392b;border:1px solid #f1a9a5}
+
+/* ── SALARY LIVE ── */
+.salary-live{background:var(--green3);border:1px solid #a8d8bb;border-radius:10px;padding:10px 12px;margin-top:7px;font-size:11.5px;display:none}
+.salary-live.show{display:block}
+.sl-row{display:flex;justify-content:space-between;padding:3px 0}
+.sl-row .lbl{color:var(--muted)}.sl-row .val{font-weight:700;color:var(--green)}
+.sl-row .val.red{color:var(--red)}.sl-row .val.gold{color:var(--gold)}.sl-row .val.purple{color:var(--purple)}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-top:7px}
+.prog-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:3px}
+.prog-track{height:7px;border-radius:4px;background:#d8d3ca;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .5s ease,background .3s}
+
+/* ── SLIDER ── */
+.slider-wrap{margin-top:5px}
+.slider-wrap input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:#d8d3ca;outline:none;direction:ltr}
+.slider-wrap input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--green);cursor:pointer;box-shadow:0 2px 6px rgba(26,102,56,.3);border:3px solid #fff}
+.slider-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px}
+
+/* ── MAINT BOX ── */
+.maint-box{background:var(--gold2);border:1px solid #e8d9a0;border-radius:10px;padding:10px 12px;margin-top:5px}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mrow:last-child{margin-bottom:0}
+.mpills{display:flex;gap:5px}
+.mpill{padding:5px 11px;border:1.5px solid var(--border);border-radius:8px;font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;background:#fafaf8;color:var(--muted);transition:all .2s}
+.mpill.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+/* ── SUM BOX ── */
+.sum-box{background:var(--green3);border:1px solid #a8d8bb;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px}
+.sum-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #c0deca}
+.sum-row:last-child{border-bottom:none;padding-top:7px;font-weight:900;color:var(--green);font-size:12.5px}
+
+/* ── BUTTONS ── */
+.btn-calc{width:100%;padding:14px;background:linear-gradient(135deg,var(--green) 0%,var(--green2) 100%);color:#fff;border:none;border-radius:13px;font-family:'Cairo',sans-serif;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 4px 18px rgba(26,102,56,.28);margin-bottom:10px;transition:opacity .2s,transform .1s}
+.btn-calc:active{opacity:.9;transform:scale(.99)}
+.btn-sec{width:100%;padding:10px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:11px;font-family:'Cairo',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;margin-bottom:9px}
+.btn-wa{width:100%;padding:11px;background:#25d366;color:#fff;border:none;border-radius:13px;font-family:'Cairo',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;margin-bottom:9px;display:none;box-shadow:0 3px 12px rgba(37,211,102,.28)}
+.btn-wa.show{display:block}
+
+/* ── STATUS ── */
+.status{border-radius:11px;padding:11px 13px;font-size:12px;font-weight:600;margin-bottom:10px;display:none;line-height:1.7}
+.status.show{display:block}
+.status.ok{background:var(--green3);color:#124d2a;border:1px solid #9ed4b2}
+.status.warn{background:var(--gold2);color:#7a5400;border:1px solid #f0d080}
+.status.bad{background:var(--rpale);color:#922b21;border:1px solid #f1a9a5}
+
+/* ── RESULTS CARD (green) ── */
+.res-card{background:linear-gradient(145deg,#124d2a 0%,#1a6638 55%,#23a455 130%);border-radius:16px;padding:18px 13px;color:#fff;margin-bottom:10px;box-shadow:0 6px 24px rgba(26,102,56,.3);display:none}
+.res-card.show{display:block}
+.rtitle{font-size:11px;opacity:.72;text-align:center;margin-bottom:12px;letter-spacing:.6px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rbox{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 8px;text-align:center}
+.rbox .rv{font-size:17px;font-weight:900;line-height:1.1}
+.rbox .rv.big{font-size:21px;color:#a0f0c0}
+.rbox .rv.sm{font-size:13px}
+.rbox .rl{font-size:9px;opacity:.72;margin-top:3px;line-height:1.3}
+.rbox.full{grid-column:1/-1}
+
+/* ── RISK RESULT BOX ── */
+.risk-result{border-radius:11px;padding:12px 13px;margin-bottom:10px;display:none;border:1.5px solid}
+.risk-result.show{display:block}
+.risk-result.approved{background:#e8f5ee;border-color:#9ed4b2;color:#124d2a}
+.risk-result.marginal{background:#fef9ec;border-color:#f0d080;color:#7a5400}
+.risk-result.rejected{background:#fdecea;border-color:#f1a9a5;color:#922b21}
+.risk-result h4{font-size:13px;font-weight:900;margin-bottom:8px}
+.rr-row{display:flex;justify-content:space-between;font-size:11.5px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.08)}
+.rr-row:last-child{border-bottom:none}
+
+/* ── BREAKDOWN ── */
+.bdown{background:var(--card);border-radius:13px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border);display:none}
+.bdown.show{display:block}
+.bdown h3{font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:9px}
+.brow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--green3);font-size:12px}
+.brow:last-child{border-bottom:none}
+.bl{color:var(--muted)}.bv{font-weight:700}
+.bv.g{color:var(--green)}.bv.r{color:var(--red)}.bv.gold{color:var(--gold)}.bv.blue{color:var(--blue)}.bv.purple{color:var(--purple)}
+.sec-div{font-size:10px;font-weight:700;color:var(--green);background:var(--green3);padding:3px 8px;border-radius:6px;margin:7px 0;text-align:center}
+
+/* ── YEAR TABLE ── */
+.ytw{background:var(--card);border-radius:13px;padding:13px;margin-bottom:10px;box-shadow:var(--shadow);border:1px solid var(--border);display:none}
+.ytw.show{display:block}
+.ytw h3{font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:8px}
+.ytable{width:100%;border-collapse:collapse;font-size:10.5px}
+.ytable th{background:var(--green3);color:var(--green);padding:5px 3px;text-align:center;font-weight:700;font-size:10px}
+.ytable td{padding:5px 3px;text-align:center;border-bottom:1px solid var(--green3)}
+.ytable tr:last-child td{border-bottom:none}
+.ytable tr:nth-child(even) td{background:#fafaf8}
+.ytable .real-col{color:var(--purple);font-size:10px}
+
+/* ── REAL/NOMINAL BOX ── */
+.real-box{background:var(--ppale);border:1px solid #c8a8e8;border-radius:11px;padding:12px 13px;margin-bottom:10px;display:none}
+.real-box.show{display:block}
+.real-box h4{font-size:12.5px;font-weight:700;color:var(--purple);margin-bottom:9px}
+.real-row{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed #c8a8e8}
+.real-row:last-child{border-bottom:none}
+.real-row .rk{color:var(--muted)}.real-row .rv2{font-weight:700;color:var(--purple)}
+
+/* ── BANK CARD (blue) ── */
+.bank-card{background:linear-gradient(145deg,#0d2d5e 0%,#1a4080 60%,#2563c7 130%);border-radius:16px;padding:18px 13px;color:#fff;margin-bottom:10px;box-shadow:0 6px 24px rgba(26,64,128,.3);display:none}
+.bank-card.show{display:block}
+.btitle{font-size:11px;opacity:.72;text-align:center;margin-bottom:13px;letter-spacing:.5px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.bbox{background:rgba(255,255,255,.12);border-radius:10px;padding:10px 8px;text-align:center}
+.bbox .bv2{font-size:17px;font-weight:900;line-height:1.1}
+.bbox .bv2.big{font-size:20px;color:#a0d4ff}
+.bbox .bv2.gold{color:#ffd97d}
+.bbox .bl2{font-size:9px;opacity:.72;margin-top:3px;line-height:1.3}
+.bbox.full{grid-column:1/-1}
+.bank-det{background:rgba(255,255,255,.08);border-radius:9px;padding:9px 11px;font-size:11.5px}
+.bd-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.bd-row:last-child{border-bottom:none}
+.bd-row .bdk{opacity:.75}.bd-row .bdv{font-weight:700}
+
+/* ── CMP TABLE ── */
+.cmp-table{width:100%;border-collapse:collapse;font-size:10.5px;margin-top:7px}
+.cmp-table th{background:var(--bpale);color:var(--blue);padding:6px 3px;text-align:center;font-weight:700;font-size:10px}
+.cmp-table td{padding:5px 3px;text-align:center;border-bottom:1px solid #dde8f8}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table tr.hi td{background:#e0edff;font-weight:700;color:var(--blue)}
+.cmp-table .real-col{color:var(--purple);font-size:10px}
+
+/* ── AFFORD ── */
+.afford-result{background:var(--bpale);border:1px solid #bdd0f0;border-radius:11px;padding:12px 13px;margin-bottom:10px;display:none}
+.afford-result.show{display:block}
+.afford-result h4{font-size:12.5px;font-weight:700;color:var(--blue);margin-bottom:9px}
+.arow{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed var(--border)}
+.arow:last-child{border-bottom:none}
+.arow .ak{color:var(--muted)}.arow .av{font-weight:700;color:var(--blue)}
+.arow.big .av{font-size:14px;color:var(--green)}
+
+/* ── DISC ── */
+.disc{background:var(--gold2);border:1px solid #e8d9a0;border-radius:11px;padding:10px 12px;font-size:10.5px;color:#6b5800;line-height:1.7;text-align:center;margin-bottom:10px}
+.disc strong{display:block;font-size:11.5px;margin-bottom:2px}
+
+/* ── ELIG ── */
+.elig{border-radius:11px;padding:11px 13px;margin-bottom:10px;display:none}
+.elig.show{display:block}
+.elig h4{font-size:12.5px;font-weight:700;margin-bottom:8px}
+.elig-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:5px 0;border-bottom:1px dashed rgba(0,0,0,.08)}
+.elig-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="flag">🇪🇬</span>
+  <h1>حاسبة الإسكان الاجتماعي — الإعلان ١٤</h1>
+  <p class="sub">أداة تقديرية مساعدة · صندوق الإسكان الاجتماعي</p>
+  <div class="badges">
+    <span class="badge">📉 3% متناقصة</span>
+    <span class="badge">📊 DTI ≤ 40%</span>
+    <span class="badge">🎂 السداد حتى 60</span>
+    <span class="badge">⚖️ طبقة مخاطر ائتمانية</span>
+  </div>
+</div>
+
+<div class="disclaimer-bar">
+  <strong>⚠️ إشعار هام:</strong> هذه الأداة للاسترشاد التقديري فقط ولا تمثل عرضًا أو موافقة رسمية من أي جهة.
+  النتائج غير معتمدة ولا يُعتدّ بها أمام أي جهة حكومية أو بنكية. يُرجى مراجعة البنك والصندوق للحصول على القرار الرسمي.
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('t1',this)">📋 بيانات التمويل</button>
+  <button class="tab" onclick="switchTab('t2',this)">🏦 عرض البنك</button>
+  <button class="tab" onclick="switchTab('t3',this)">🧮 الأقصى المتاح</button>
+</div>
+
+<!-- ══════════ TAB 1 ══════════ -->
+<div id="t1" class="tab-panel active"><div class="wrap">
+
+  <!-- البيانات الشخصية -->
+  <div class="card">
+    <div class="ctitle">👤 البيانات الشخصية</div>
+    <div class="row2">
+      <div class="field">
+        <label>العمر <span class="req">*</span></label>
+        <input type="number" id="age" min="21" max="58" placeholder="مثال: 35" oninput="liveUpdate()">
+        <div class="hint" id="ageHint"></div>
+      </div>
+      <div class="field">
+        <label>الحالة الاجتماعية</label>
+        <select id="marital">
+          <option value="single">أعزب / أعزبة</option>
+          <option value="married" selected>متزوج / متزوجة</option>
+          <option value="divorced">مطلق / أرمل</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- جهة العمل + Risk Layer -->
+  <div class="card">
+    <div class="ctitle">💼 جهة العمل وتقييم المخاطر الائتمانية</div>
+    <div class="pills" id="secPills">
+      <button class="pill on" onclick="setSector(this,'gov')">حكومي</button>
+      <button class="pill" onclick="setSector(this,'private')">قطاع خاص</button>
+      <button class="pill" onclick="setSector(this,'free')">مهنة حرة</button>
+    </div>
+    <div class="hint ok" id="secHint" style="margin-top:6px">✅ حكومي: دخل شبه ثابت — أعلى استقرار ائتماني</div>
+    <div id="riskInfo" style="background:var(--green3);border:1px solid #a8d8bb;border-radius:9px;padding:9px 11px;margin-top:8px;font-size:11px;line-height:1.8">
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">معامل الاستقرار الوظيفي</span><span id="ri_stab" style="font-weight:700;color:var(--green)">1.00</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">معامل موثوقية الدخل</span><span id="ri_rel" style="font-weight:700;color:var(--green)">1.00</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">حد DTI الفعلي المعدّل</span><span id="ri_dti" style="font-weight:700;color:var(--green)">40.0%</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">تصنيف المخاطر</span><span id="ri_grade" style="font-weight:700;color:var(--green)">منخفضة</span></div>
+    </div>
+  </div>
+
+  <!-- الراتب -->
+  <div class="card">
+    <div class="ctitle">💰 بيانات الراتب والدخل</div>
+    <div class="row2">
+      <div class="field">
+        <label>الراتب الأساسي (جنيه) <span class="req">*</span></label>
+        <input type="number" id="basicSalary" min="0" placeholder="0" oninput="liveUpdate()">
+      </div>
+      <div class="field">
+        <label>البدلات والإضافات</label>
+        <input type="number" id="allowances" min="0" placeholder="0" value="0" oninput="liveUpdate()">
+      </div>
+    </div>
+    <div class="field">
+      <label>استقطاعات / أقساط قائمة (جنيه)</label>
+      <input type="number" id="deductions" min="0" placeholder="0" value="0" oninput="liveUpdate()">
+      <div class="hint">أقساط قروض حالية أو أي التزام شهري ثابت</div>
+    </div>
+    <div class="salary-live" id="salaryLive">
+      <div class="sl-row"><span class="lbl">إجمالي الدخل الشهري</span><span class="val" id="sl_gross">—</span></div>
+      <div class="sl-row"><span class="lbl">الدخل المعدّل (Risk-Adj.)</span><span class="val purple" id="sl_adj">—</span></div>
+      <div class="sl-row"><span class="lbl">الحد الأقصى للقسط (DTI معدّل)</span><span class="val" id="sl_max40">—</span></div>
+      <div class="sl-row"><span class="lbl">استقطاعات حالية</span><span class="val red" id="sl_deduct">—</span></div>
+      <div class="sl-row"><span class="lbl">المتاح للقسط الجديد</span><span class="val gold" id="sl_avail">—</span></div>
+      <div class="prog-wrap">
+        <div class="prog-lbl"><span>نسبة الاستقطاعات من الحد المعدّل</span><span id="sl_pct">0%</span></div>
+        <div class="prog-track"><div class="prog-fill" id="sl_bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الوحدة -->
+  <div class="card">
+    <div class="ctitle">🏠 الوحدة السكنية</div>
+    <div class="field">
+      <label>سعر الوحدة الأساسي (جنيه) <span class="req">*</span></label>
+      <input type="number" id="propVal" min="0" placeholder="مثال: 350000" oninput="liveUpdate()">
+    </div>
+    <!-- LTV hint -->
+    <div class="hint" id="ltvHint" style="margin-top:2px"></div>
+
+    <div class="field" style="margin-top:10px">
+      <label>🔧 وديعة الصيانة</label>
+      <div class="maint-box">
+        <div class="mrow">
+          <span style="font-weight:700;font-size:11.5px">طريقة السداد</span>
+          <div class="mpills">
+            <button class="mpill on" id="mpCash" onclick="setMaint('cash')">نقدًا</button>
+            <button class="mpill" id="mpFin" onclick="setMaint('financed')">مع التمويل</button>
+          </div>
+        </div>
+        <div class="mrow">
+          <span style="font-size:11.5px">قيمة الوديعة (جنيه)</span>
+          <input type="number" id="maintAmt" value="15000" min="0"
+            style="width:105px;padding:5px 8px;border:1.5px solid var(--border);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;text-align:center;direction:ltr"
+            oninput="liveUpdate()">
+        </div>
+        <div class="hint warn" id="maintHint" style="margin-top:3px">⚠️ تُدفع نقدًا قبل الاستلام — لا تُحسب في التمويل</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مدفوعات الصندوق -->
+  <div class="card">
+    <div class="ctitle">📋 المدفوعات للصندوق (قبل التمويل)</div>
+    <div class="hint" style="margin-bottom:9px;font-size:11px;line-height:1.6">تُخصم من قيمة الوحدة قبل احتساب التمويل البنكي</div>
+    <div class="row2">
+      <div class="field">
+        <label>جدية الحجز (جنيه)</label>
+        <input type="number" id="bookingFee" min="0" value="15500" oninput="liveUpdate()">
+      </div>
+      <div class="field">
+        <label>عدد الأقساط الربع سنوية</label>
+        <input type="number" id="qCount" min="0" max="20" value="12" oninput="liveUpdate()">
+      </div>
+    </div>
+    <div class="field">
+      <label>قيمة القسط الربع سنوي (جنيه)</label>
+      <input type="number" id="qInstAmt" min="0" value="2600" oninput="liveUpdate()">
+    </div>
+    <div class="sum-box">
+      <div class="sum-row"><span>جدية الحجز</span><span id="fs_booking" style="font-weight:700">—</span></div>
+      <div class="sum-row"><span>مجموع الأقساط الربع سنوية</span><span id="fs_qtr" style="font-weight:700">—</span></div>
+      <div class="sum-row"><span>إجمالي المدفوع للصندوق</span><span id="fs_total">—</span></div>
+    </div>
+  </div>
+
+  <!-- دفعة الاستلام -->
+  <div class="card">
+    <div class="ctitle">💵 دفعة الاستلام (المقدم الإضافي)</div>
+    <div style="background:#f0f5ff;border:1px solid #bdd0f0;border-radius:9px;padding:10px 11px;margin-bottom:11px;font-size:11.5px;line-height:1.7;color:var(--blue)">
+      <strong>المنطق البنكي:</strong> التمويل = قيمة الوحدة − مدفوعات الصندوق − دفعة الاستلام
+    </div>
+    <div class="field">
+      <label>نسبة دفعة الاستلام: <strong id="downPctLbl" style="color:var(--green)">0%</strong></label>
+      <div class="slider-wrap">
+        <input type="range" id="downSlider" min="0" max="50" value="0" step="5"
+          oninput="onSlider(this.value)">
+        <div class="slider-labels"><span>50%</span><span>25%</span><span>0%</span></div>
+      </div>
+    </div>
+    <div style="background:var(--bpale);border:1px solid #bdd0f0;border-radius:9px;padding:10px 11px;margin-top:4px;font-size:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:var(--muted)">مدفوعات الصندوق</span><span id="ds_fund" style="font-weight:700;color:var(--blue)">—</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:var(--muted)">دفعة الاستلام</span><span id="ds_extra" style="font-weight:700;color:var(--blue)">—</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:var(--muted)">وديعة الصيانة نقدًا</span><span id="ds_maint" style="font-weight:700;color:var(--gold)">—</span></div>
+      <div style="display:flex;justify-content:space-between;padding-top:7px;border-top:1.5px dashed #bdd0f0;font-weight:900"><span>إجمالي المقدم الكلي</span><span id="ds_total" style="color:var(--green);font-size:13px">—</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;padding-top:5px;border-top:1.5px dashed #bdd0f0;font-weight:900"><span>💳 مبلغ التمويل البنكي</span><span id="ds_loan" style="color:var(--red);font-size:13px">—</span></div>
+    </div>
+    <div class="hint" id="ltvWarn" style="margin-top:5px"></div>
+    <div class="hint ok" id="downHint" style="margin-top:3px">أدخل سعر الوحدة أولاً</div>
+  </div>
+
+  <!-- خيارات التمويل + التضخم -->
+  <div class="card">
+    <div class="ctitle">⚙️ خيارات التمويل والتحليل الاقتصادي</div>
+    <div class="field">
+      <label>مدة السداد</label>
+      <div class="pills" id="termPills">
+        <button class="pill" onclick="setTerm(this,'auto')">تلقائي حتى 60</button>
+        <button class="pill on" onclick="setTerm(this,'20')">20 سنة</button>
+        <button class="pill" onclick="setTerm(this,'25')">25 سنة</button>
+        <button class="pill" onclick="setTerm(this,'30')">30 سنة</button>
+      </div>
+      <div class="hint ok" id="termHint" style="margin-top:4px"></div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>نظام الأقساط</label>
+      <div class="pills" id="instPills">
+        <button class="pill on" onclick="setInst(this,'fixed')">قسط ثابت</button>
+        <button class="pill" onclick="setInst(this,'variable')">قسط متزايد 7% سنوياً</button>
+      </div>
+      <div class="hint ok" id="instHint" style="margin-top:4px">✅ قسط شهري ثابت — 3% متناقصة طوال المدة</div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>معدل التضخم السنوي المتوقع (%)</label>
+      <input type="number" id="inflationRate" min="0" max="50" value="12" placeholder="مثال: 12"
+        oninput="liveUpdate()">
+      <div class="hint">يُستخدم لتحويل القيم الاسمية إلى قيم حقيقية (Real Values)</div>
+    </div>
+  </div>
+
+  <button class="btn-calc" onclick="calculate()">⚡ احسب القسط والتمويل</button>
+
+  <div class="status" id="statusBox"></div>
+  <div class="risk-result" id="riskResult"></div>
+  <div class="elig" id="eligBox"></div>
+
+  <!-- نتائج رئيسية -->
+  <div class="res-card" id="resCard">
+    <div class="rtitle">📊 ملخص نتيجة الحساب</div>
+    <div class="rgrid">
+      <div class="rbox full"><div class="rv big" id="r_inst">—</div><div class="rl">القسط الشهري الاسمي (جنيه)</div></div>
+      <div class="rbox"><div class="rv" id="r_loan">—</div><div class="rl">مبلغ التمويل</div></div>
+      <div class="rbox"><div class="rv" id="r_totaldown">—</div><div class="rl">إجمالي المقدم</div></div>
+      <div class="rbox"><div class="rv" id="r_years">—</div><div class="rl">مدة السداد</div></div>
+      <div class="rbox"><div class="rv" id="r_pct">—</div><div class="rl">% القسط الاسمي / دخل</div></div>
+      <div class="rbox"><div class="rv" id="r_ltv">—</div><div class="rl">LTV نسبة التمويل</div></div>
+      <div class="rbox full"><div class="rv sm" id="r_total">—</div><div class="rl">إجمالي المدفوعات (أصل + فائدة)</div></div>
+    </div>
+  </div>
+
+  <!-- تحليل حقيقي مقابل اسمي -->
+  <div class="real-box" id="realBox">
+    <h4>🔍 التحليل الاقتصادي: الاسمي مقابل الحقيقي</h4>
+    <div class="real-row"><span class="rk">القسط الاسمي الأول</span><span class="rv2" id="rb_nom1">—</span></div>
+    <div class="real-row"><span class="rk">القسط الحقيقي بعد 5 سنوات</span><span class="rv2" id="rb_r5">—</span></div>
+    <div class="real-row"><span class="rk">القسط الحقيقي بعد 10 سنوات</span><span class="rv2" id="rb_r10">—</span></div>
+    <div class="real-row"><span class="rk">القسط الحقيقي بعد 20 سنة</span><span class="rv2" id="rb_r20">—</span></div>
+    <div class="real-row"><span class="rk">نسبة التآكل التضخمي للقسط</span><span class="rv2" id="rb_erosion">—</span></div>
+    <div class="real-row"><span class="rk">عبء القسط الحقيقي على الدخل (سنة 1)</span><span class="rv2" id="rb_burden1">—</span></div>
+    <div class="real-row"><span class="rk">عبء القسط الحقيقي على الدخل (سنة 10)</span><span class="rv2" id="rb_burden10">—</span></div>
+    <div class="real-row"><span class="rk">إجمالي المدفوعات الحقيقية (PV)</span><span class="rv2" id="rb_pv">—</span></div>
+    <div id="rb_decision" style="margin-top:9px;padding:8px 10px;border-radius:8px;font-size:11.5px;font-weight:600;line-height:1.7"></div>
+  </div>
+
+  <!-- تفاصيل كاملة -->
+  <div class="bdown" id="bdownCard">
+    <h3>📋 تفاصيل التمويل الكاملة</h3>
+    <div class="sec-div">💰 قيمة الوحدة</div>
+    <div class="brow"><span class="bl">سعر الوحدة الأساسي</span><span class="bv" id="b_prop">—</span></div>
+    <div class="brow"><span class="bl">وديعة الصيانة</span><span class="bv gold" id="b_maint">—</span></div>
+    <div class="brow"><span class="bl">طريقة سداد الوديعة</span><span class="bv gold" id="b_maintMode">—</span></div>
+    <div class="brow"><span class="bl">إجمالي قيمة الوحدة</span><span class="bv" id="b_totalProp">—</span></div>
+    <div class="sec-div">💵 تفصيل المقدم الكلي</div>
+    <div class="brow"><span class="bl">مدفوعات الصندوق</span><span class="bv blue" id="b_fundPaid">—</span></div>
+    <div class="brow"><span class="bl">دفعة الاستلام / المقدم الإضافي</span><span class="bv blue" id="b_extraDown">—</span></div>
+    <div class="brow"><span class="bl">وديعة الصيانة نقدًا</span><span class="bv gold" id="b_maintCash">—</span></div>
+    <div class="brow"><span class="bl">إجمالي المقدم الكلي</span><span class="bv g" id="b_downTotal">—</span></div>
+    <div class="brow"><span class="bl">نسبة المقدم من قيمة الوحدة</span><span class="bv g" id="b_downPct">—</span></div>
+    <div class="sec-div">🏦 التمويل البنكي (Risk-Adjusted)</div>
+    <div class="brow"><span class="bl">مبلغ التمويل</span><span class="bv" id="b_loan">—</span></div>
+    <div class="brow"><span class="bl">نسبة التمويل إلى القيمة (LTV)</span><span class="bv" id="b_ltv">—</span></div>
+    <div class="brow"><span class="bl">معدل الفائدة</span><span class="bv gold">3% متناقصة سنوياً</span></div>
+    <div class="brow"><span class="bl">مدة السداد</span><span class="bv" id="b_term">—</span></div>
+    <div class="brow"><span class="bl">القسط الشهري الاسمي</span><span class="bv g" id="b_inst">—</span></div>
+    <div class="brow"><span class="bl">الدخل المعدّل ائتمانياً</span><span class="bv purple" id="b_adjInc">—</span></div>
+    <div class="brow"><span class="bl">الحد الأقصى للقسط (DTI معدّل)</span><span class="bv purple" id="b_max40">—</span></div>
+    <div class="brow"><span class="bl">نسبة القسط من الدخل الاسمي</span><span class="bv" id="b_pct">—</span></div>
+    <div class="brow"><span class="bl">نسبة القسط من الدخل المعدّل</span><span class="bv purple" id="b_adjpct">—</span></div>
+    <div class="brow"><span class="bl">إجمالي الفوائد</span><span class="bv r" id="b_interest">—</span></div>
+    <div class="brow"><span class="bl">إجمالي المدفوعات (اسمي)</span><span class="bv" id="b_totalpaid">—</span></div>
+    <div class="prog-wrap" style="margin-top:10px">
+      <div class="prog-lbl"><span>القسط من الدخل المعدّل</span><span id="b_barpct">—</span></div>
+      <div class="prog-track"><div class="prog-fill" id="b_bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- جدول السداد -->
+  <div class="ytw" id="ytWrap">
+    <h3>📅 جدول السداد السنوي (اسمي + حقيقي)</h3>
+    <table class="ytable">
+      <thead><tr>
+        <th>السنة</th><th>الرصيد</th><th>القسط الاسمي</th>
+        <th class="real-col">القسط الحقيقي</th><th>فائدة</th>
+      </tr></thead>
+      <tbody id="ytBody"></tbody>
+    </table>
+  </div>
+
+  <button class="btn-wa" id="shareBtn" onclick="shareWA()">📲 شارك على واتساب</button>
+  <button class="btn-sec" onclick="resetAll()">🔄 إعادة تعيين</button>
+  <div class="disc">
+    <strong>⚠️ تنبيه هام</strong>
+    هذه الأداة للاسترشاد التقديري فقط. النتائج لا تمثل عرضًا أو قرارًا رسميًا.
+    الموافقة الفعلية تتوقف على الاستعلام البنكي والسجل الائتماني لدى البنك المموّل.
+  </div>
+
+</div></div><!-- /t1 -->
+
+
+<!-- ══════════ TAB 2: BANK OFFER ══════════ -->
+<div id="t2" class="tab-panel"><div class="wrap">
+
+  <div class="card" style="border:2px solid var(--blue)">
+    <div class="ctitle" style="color:var(--blue)">🏦 محاكاة عرض البنك</div>
+    <div class="hint" style="margin-bottom:4px;font-size:11.5px;line-height:1.7">
+      عرض تقديري لما سيُقدّمه البنك — بناءً على البيانات المُدخلة مع تطبيق معاملات المخاطر الائتمانية
+    </div>
+    <div id="bankNoData" style="text-align:center;padding:20px;color:var(--muted);font-size:12.5px">⚠️ أدخل البيانات واضغط "احسب" في التبويب الأول أولاً</div>
+  </div>
+
+  <div class="bank-card" id="bankCard">
+    <div class="btitle">🏦 العرض التقديري للبنك — بعد تعديل المخاطر</div>
+    <div class="bgrid">
+      <div class="bbox full"><div class="bv2 big" id="bk_inst">—</div><div class="bl2">القسط الشهري (جنيه)</div></div>
+      <div class="bbox"><div class="bv2" id="bk_loan">—</div><div class="bl2">مبلغ التمويل</div></div>
+      <div class="bbox"><div class="bv2 gold" id="bk_totaldown">—</div><div class="bl2">المقدم الكلي</div></div>
+      <div class="bbox"><div class="bv2" id="bk_years">—</div><div class="bl2">مدة التمويل</div></div>
+      <div class="bbox"><div class="bv2" id="bk_ltv">—</div><div class="bl2">نسبة LTV</div></div>
+    </div>
+    <div class="bank-det">
+      <div class="bd-row"><span class="bdk">سعر الوحدة</span><span class="bdv" id="bk_prop">—</span></div>
+      <div class="bd-row"><span class="bdk">الدخل المعدّل ائتمانياً</span><span class="bdv" id="bk_adjinc">—</span></div>
+      <div class="bd-row"><span class="bdk">الحد الأقصى للقسط (DTI معدّل)</span><span class="bdv" id="bk_maxinst">—</span></div>
+      <div class="bd-row"><span class="bdk">نسبة القسط من الدخل المعدّل</span><span class="bdv" id="bk_adjpct">—</span></div>
+      <div class="bd-row"><span class="bdk">إجمالي كل ما ستدفعه</span><span class="bdv" id="bk_grand">—</span></div>
+    </div>
+  </div>
+
+  <!-- سيناريوهات دفعة الاستلام مقابل القسط -->
+  <div class="card" id="scenCard" style="display:none">
+    <div class="ctitle" style="color:var(--blue)">📊 سيناريوهات دفعة الاستلام مقابل القسط</div>
+    <div class="hint" style="margin-bottom:8px;font-size:11px">السطر المُظلل = اختيارك الحالي · القسط الحقيقي محسوب بعد خصم التضخم</div>
+    <table class="cmp-table">
+      <thead><tr><th>دفعة الاستلام %</th><th>قيمة الدفعة</th><th>التمويل</th><th>قسط اسمي</th><th class="real-col">قسط حقيقي*</th></tr></thead>
+      <tbody id="scenBody"></tbody>
+    </table>
+    <div class="hint" style="margin-top:5px">* القسط الحقيقي = القسط الاسمي مخصومًا بمعدل التضخم المُدخل</div>
+  </div>
+
+  <!-- مقارنة المدد -->
+  <div class="card" id="termCmpCard" style="display:none">
+    <div class="ctitle" style="color:var(--blue)">📅 تأثير مدة التمويل على القسط والتكلفة الحقيقية</div>
+    <table class="cmp-table">
+      <thead><tr><th>المدة</th><th>قسط اسمي</th><th>إجمالي فوائد</th><th>إجمالي اسمي</th><th class="real-col">إجمالي حقيقي (PV)</th></tr></thead>
+      <tbody id="termCmpBody"></tbody>
+    </table>
+  </div>
+
+  <div class="disc">
+    <strong>⚠️ ملاحظة</strong>
+    هذا العرض تقديري. البنك المموّل يطبق سياساته الداخلية وقد تختلف النسب والشروط الفعلية.
+  </div>
+
+</div></div><!-- /t2 -->
+
+
+<!-- ══════════ TAB 3: AFFORDABILITY ══════════ -->
+<div id="t3" class="tab-panel"><div class="wrap">
+
+  <div class="card">
+    <div class="ctitle">🧮 الحد الأقصى المتاح (Risk-Adjusted)</div>
+    <div class="hint" style="margin-bottom:10px;font-size:11px">احسب أقصى تمويل ووحدة ممكنة — مع تطبيق معاملات المخاطر حسب جهة العمل</div>
+    <div class="row2">
+      <div class="field">
+        <label>إجمالي الدخل الشهري <span class="req">*</span></label>
+        <input type="number" id="a_gross" min="0" placeholder="0" oninput="calcAfford()">
+      </div>
+      <div class="field">
+        <label>الاستقطاعات الحالية</label>
+        <input type="number" id="a_deduct" min="0" placeholder="0" value="0" oninput="calcAfford()">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>العمر الحالي <span class="req">*</span></label>
+        <input type="number" id="a_age" min="21" max="58" placeholder="مثال: 35" oninput="calcAfford()">
+      </div>
+      <div class="field">
+        <label>دفعة الاستلام المتوقعة (%)</label>
+        <input type="number" id="a_down" min="0" max="50" value="15" oninput="calcAfford()">
+      </div>
+    </div>
+    <div class="field">
+      <label>جهة العمل</label>
+      <div class="pills" id="aPills2">
+        <button class="pill on" onclick="setAffordSector(this,'gov')">حكومي</button>
+        <button class="pill" onclick="setAffordSector(this,'private')">قطاع خاص</button>
+        <button class="pill" onclick="setAffordSector(this,'free')">مهنة حرة</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>مدة التمويل المرغوبة</label>
+      <div class="pills" id="aPills">
+        <button class="pill" onclick="setAT(this,'auto')">تلقائي حتى 60</button>
+        <button class="pill on" onclick="setAT(this,'20')">20 سنة</button>
+        <button class="pill" onclick="setAT(this,'25')">25 سنة</button>
+        <button class="pill" onclick="setAT(this,'30')">30 سنة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="afford-result" id="affordBox">
+    <h4>📊 النتيجة — بعد تعديل المخاطر</h4>
+    <div class="arow"><span class="ak">إجمالي الدخل</span><span class="av" id="af_gross">—</span></div>
+    <div class="arow"><span class="ak">الدخل المعدّل ائتمانياً</span><span class="av" style="color:var(--purple)" id="af_adj">—</span></div>
+    <div class="arow"><span class="ak">الحد الأقصى للقسط (DTI معدّل)</span><span class="av" id="af_max40">—</span></div>
+    <div class="arow"><span class="ak">المتاح بعد الاستقطاعات</span><span class="av" id="af_avail">—</span></div>
+    <div class="arow"><span class="ak">مدة التمويل</span><span class="av" id="af_term">—</span></div>
+    <div class="arow big"><span style="font-weight:900">أقصى تمويل متاح</span><span class="av" id="af_maxLoan">—</span></div>
+    <div class="arow big"><span style="font-weight:900">أقصى وحدة يمكن شراؤها</span><span class="av" id="af_maxProp">—</span></div>
+    <div class="arow"><span class="ak">دفعة الاستلام المتوقعة</span><span class="av" id="af_down">—</span></div>
+    <div class="prog-wrap" style="margin-top:9px">
+      <div class="prog-lbl"><span>الاستقطاعات من الحد الأقصى المعدّل</span><span id="af_pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="af_bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="affordCmpCard" style="display:none">
+    <div class="ctitle" style="color:var(--blue)">📊 مقارنة حسب سنوات التمويل</div>
+    <table class="cmp-table">
+      <thead><tr><th>المدة</th><th>أقصى قسط</th><th>أقصى تمويل</th><th>أقصى وحدة</th></tr></thead>
+      <tbody id="affordCmpBody"></tbody>
+    </table>
+  </div>
+
+</div></div><!-- /t3 -->
+
+<script>
+// ════════════════════════════════════════════
+//  CONSTANTS & STATE
+// ════════════════════════════════════════════
+const RATE = 0.03; // Annual interest rate
+const MAX_LTV = 0.80; // 80% LTV ceiling (regulatory)
+
+// Risk factors by sector
+const RISK = {
+  gov:     { stability: 1.00, reliability: 1.00, grade: 'منخفضة',  color: 'ok' },
+  private: { stability: 0.80, reliability: 0.85, grade: 'متوسطة', color: 'med' },
+  free:    { stability: 0.60, reliability: 0.70, grade: 'مرتفعة',  color: 'high' }
+};
+
+const S = {
+  sector:      'gov',
+  instType:    'fixed',
+  term:        '20',
+  maintMode:   'cash',
+  affordTerm:  '20',
+  affordSector:'gov'
+};
+let R = null;
+
+// ════════════════════════════════════════════
+//  MATH CORE
+// ════════════════════════════════════════════
+
+// Standard PMT (fixed annuity)
+function calcPMT(P, annRate, mo) {
+  if (P <= 0 || mo <= 0) return 0;
+  const r = annRate / 12;
+  if (r === 0) return P / mo;
+  return P * r * Math.pow(1 + r, mo) / (Math.pow(1 + r, mo) - 1);
+}
+
+// Max loan from payment capacity
+function calcMaxLoan(pay, annRate, mo) {
+  if (pay <= 0 || mo <= 0) return 0;
+  const r = annRate / 12;
+  if (r === 0) return pay * mo;
+  return pay * (1 - Math.pow(1 + r, -mo)) / r;
+}
+
+// Growing Annuity PMT (first installment) — variable escalating plan
+// P = loan, r = monthly rate, g = monthly growth rate, n = months
+// PV = A * [1 - ((1+g)/(1+r))^n] / (r - g)  →  A = PV * (r-g) / [1 - ((1+g)/(1+r))^n]
+function calcGrowingAnnuityPMT(P, annRate, annGrowth, mo) {
+  if (P <= 0 || mo <= 0) return 0;
+  const r = annRate / 12;
+  const g = annGrowth / 12;
+  if (Math.abs(r - g) < 1e-10) return P / mo; // degenerate case
+  const factor = (1 - Math.pow((1 + g) / (1 + r), mo)) / (r - g);
+  if (factor <= 0) return calcPMT(P, annRate, mo); // fallback
+  return P / factor;
+}
+
+// Total paid for growing annuity (sum of geometric series of payments)
+function calcGrowingAnnuityTotalPaid(A, annGrowth, mo) {
+  const g = annGrowth / 12;
+  if (Math.abs(g) < 1e-10) return A * mo;
+  return A * (Math.pow(1 + g, mo) - 1) / g;
+}
+
+// Present Value of a stream of nominal payments discounted by inflation
+function calcPV_nominal(payments_array, annInflation) {
+  const r = annInflation / 12;
+  return payments_array.reduce((sum, pmt, i) => sum + pmt / Math.pow(1 + r, i + 1), 0);
+}
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function fmt(n) { return Math.round(n).toLocaleString('en-EG') }
+function fmtD(n, d) { return n.toFixed(d) }
+function gv(id) { return parseFloat(document.getElementById(id).value) || 0 }
+function gt(id) { return document.getElementById(id) }
+function st(id, v) { const e = gt(id); if (e) e.textContent = v }
+
+function getRiskParams(sector) { return RISK[sector] || RISK.gov }
+
+function getAdjustedIncome(gross, sector) {
+  const rp = getRiskParams(sector);
+  return gross * rp.reliability;
+}
+
+function getAdjustedMaxPMT(gross, sector, deduct) {
+  const rp = getRiskParams(sector);
+  const adjustedIncome = gross * rp.reliability;
+  const effectiveDTI = 0.40 * rp.stability;
+  const maxPMT = adjustedIncome * effectiveDTI;
+  return Math.max(maxPMT - deduct, 0);
+}
+
+function getEffectiveDTI(sector) {
+  const rp = getRiskParams(sector);
+  return 0.40 * rp.stability;
+}
+
+// ════════════════════════════════════════════
+//  SETTERS / PILLS
+// ════════════════════════════════════════════
+function setSector(el, v) {
+  gt('secPills').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); S.sector = v;
+  const rp = getRiskParams(v);
+  const h = gt('secHint');
+  if (v === 'free') { h.textContent = '⚠️ مهنة حرة: دخل متذبذب — تأثير كبير على القدرة الائتمانية'; h.className = 'hint warn'; }
+  else if (v === 'private') { h.textContent = '📄 قطاع خاص: دخل معرض للتغيير — يُطلب مفردات راتب + شهادة من صاحب العمل'; h.className = 'hint'; }
+  else { h.textContent = '✅ حكومي: دخل شبه ثابت — أعلى استقرار ائتماني'; h.className = 'hint ok'; }
+  updateRiskInfo(v);
+  liveUpdate();
+}
+
+function updateRiskInfo(sector) {
+  const rp = getRiskParams(sector);
+  const dti = (0.40 * rp.stability * 100).toFixed(1);
+  st('ri_stab', rp.stability.toFixed(2));
+  st('ri_rel',  rp.reliability.toFixed(2));
+  st('ri_dti',  dti + '%');
+  st('ri_grade', rp.grade);
+  const box = gt('riskInfo');
+  box.style.background = rp.color === 'ok' ? 'var(--green3)' : rp.color === 'med' ? 'var(--gold2)' : 'var(--rpale)';
+  box.style.borderColor = rp.color === 'ok' ? '#a8d8bb' : rp.color === 'med' ? '#f0d080' : '#f1a9a5';
+  gt('ri_stab').style.color = rp.color === 'ok' ? 'var(--green)' : rp.color === 'med' ? 'var(--gold)' : 'var(--red)';
+  gt('ri_rel').style.color  = gt('ri_stab').style.color;
+  gt('ri_dti').style.color  = gt('ri_stab').style.color;
+  gt('ri_grade').style.color= gt('ri_stab').style.color;
+}
+
+function setMaint(v) {
+  S.maintMode = v;
+  gt('mpCash').classList.toggle('on', v === 'cash');
+  gt('mpFin').classList.toggle('on',  v === 'financed');
+  const h = gt('maintHint');
+  if (v === 'financed') { h.textContent = '✅ تُضاف للتمويل وتُقسط ضمن القرض'; h.className = 'hint ok'; }
+  else { h.textContent = '⚠️ تُدفع نقدًا قبل الاستلام — لا تُحسب في التمويل'; h.className = 'hint warn'; }
+  liveUpdate();
+}
+
+function setTerm(el, v) {
+  gt('termPills').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); S.term = v; updateTermHint(); liveUpdate();
+}
+
+function setInst(el, v) {
+  gt('instPills').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); S.instType = v;
+  const h = gt('instHint');
+  if (v === 'variable') { h.textContent = '⚠️ القسط يبدأ أقل ويزيد 7% سنوياً — مبني على Growing Annuity Formula'; h.className = 'hint warn'; }
+  else { h.textContent = '✅ قسط شهري ثابت — 3% متناقصة طوال المدة'; h.className = 'hint ok'; }
+  liveUpdate();
+}
+
+function setAT(el, v) {
+  gt('aPills').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); S.affordTerm = v; calcAfford();
+}
+
+function setAffordSector(el, v) {
+  gt('aPills2').querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  el.classList.add('on'); S.affordSector = v; calcAfford();
+}
+
+function updateTermHint() {
+  const age = gv('age'), h = gt('termHint'), yl = 60 - age;
+  if (!age) { h.textContent = ''; return; }
+  if (S.term === 'auto') { h.textContent = 'مدة تلقائية: ' + yl + ' سنة (حتى سن 60)'; h.className = 'hint ok'; }
+  else {
+    const y = Math.min(parseInt(S.term), yl);
+    if (parseInt(S.term) > yl) { h.textContent = '⚠️ ' + S.term + ' سنة تتجاوز سن 60 — سيُستخدم ' + y + ' سنة'; h.className = 'hint warn'; }
+    else { h.textContent = 'مدة السداد: ' + y + ' سنة (' + y * 12 + ' شهر)'; h.className = 'hint ok'; }
+  }
+}
+
+// ════════════════════════════════════════════
+//  LIVE UPDATE (no scroll, no side-effects)
+// ════════════════════════════════════════════
+function liveUpdate() {
+  const basic = gv('basicSalary'), allow = gv('allowances'), deduct = gv('deductions');
+  const gross = basic + allow;
+  updateTermHint();
+
+  // Age hint
+  const age = gv('age'), ah = gt('ageHint');
+  if (age) {
+    if (age < 21) { ah.textContent = '❌ الحد الأدنى 21 سنة'; ah.className = 'hint err'; }
+    else if (age >= 60) { ah.textContent = '❌ يجب أن يكون العمر أقل من 60'; ah.className = 'hint err'; }
+    else { ah.textContent = '✅ متبقي ' + (60 - age) + ' سنة حتى سن 60'; ah.className = 'hint ok'; }
+  }
+
+  // Salary live panel
+  if (gross > 0) {
+    const adjInc = getAdjustedIncome(gross, S.sector);
+    const adjMax = getAdjustedMaxPMT(gross, S.sector, deduct);
+    const usedPct = adjMax > 0 && deduct > 0 ? Math.min(deduct / (adjInc * getEffectiveDTI(S.sector)) * 100, 100) : 0;
+    gt('salaryLive').classList.add('show');
+    st('sl_gross',  fmt(gross) + ' جنيه');
+    st('sl_adj',    fmt(adjInc) + ' جنيه');
+    st('sl_max40',  fmt(adjInc * getEffectiveDTI(S.sector)) + ' جنيه');
+    st('sl_deduct', deduct > 0 ? fmt(deduct) + ' جنيه' : 'لا يوجد');
+    st('sl_avail',  fmt(adjMax) + ' جنيه');
+    st('sl_pct',    usedPct.toFixed(0) + '%');
+    const sb = gt('sl_bar'); sb.style.width = usedPct + '%';
+    sb.style.background = usedPct >= 100 ? '#c0392b' : usedPct > 70 ? '#b8860b' : '#23a455';
+  } else {
+    gt('salaryLive').classList.remove('show');
+  }
+
+  updateDownSummary();
+}
+
+// ════════════════════════════════════════════
+//  SLIDER — no scroll, just update numbers
+// ════════════════════════════════════════════
+function onSlider(val) {
+  st('downPctLbl', val + '%');
+  updateDownSummary();
+}
+
+function updateDownSummary() {
+  const prop   = gv('propVal'), maint = gv('maintAmt');
+  const booking = gv('bookingFee'), qAmt = gv('qInstAmt'), qCnt = gv('qCount');
+  const fundTotal = booking + qAmt * qCnt;
+  const downPct = parseInt(gt('downSlider').value) / 100;
+
+  // Fund summary
+  st('fs_booking', fmt(booking) + ' جنيه');
+  st('fs_qtr', fmt(qAmt * qCnt) + ' جنيه (' + qCnt + '×' + fmt(qAmt) + ')');
+  st('fs_total', fmt(fundTotal) + ' جنيه');
+
+  if (!prop) {
+    gt('downHint').textContent = 'أدخل سعر الوحدة أولاً'; gt('downHint').className = 'hint warn';
+    ['ds_fund','ds_extra','ds_maint','ds_total','ds_loan'].forEach(id => st(id, '—'));
+    st('ltvHint', ''); st('ltvWarn', '');
+    return;
+  }
+
+  const totalPropBase = prop + (S.maintMode === 'financed' ? maint : 0);
+  const afterFund = Math.max(totalPropBase - fundTotal, 0);
+  const extraDown = afterFund * downPct;
+  const loanAmt   = afterFund - extraDown;
+  const maintCash = S.maintMode === 'cash' ? maint : 0;
+  const grandDown = fundTotal + extraDown + maintCash;
+
+  // LTV check
+  const totalPropFull = prop + maint;
+  const ltv = totalPropFull > 0 ? loanAmt / totalPropFull : 0;
+  const ltvPct = (ltv * 100).toFixed(1);
+  const ltvH = gt('ltvHint');
+  ltvH.textContent = 'نسبة التمويل إلى القيمة (LTV): ' + ltvPct + '%';
+  ltvH.className = ltv > MAX_LTV ? 'hint err' : ltv > 0.70 ? 'hint warn' : 'hint ok';
+
+  const ltvW = gt('ltvWarn');
+  if (ltv > MAX_LTV) {
+    ltvW.textContent = '❌ LTV ' + ltvPct + '% يتجاوز الحد الأقصى المقبول بنكياً (80%) — يجب زيادة دفعة الاستلام';
+    ltvW.className = 'hint err';
+  } else { ltvW.textContent = ''; }
+
+  st('ds_fund',  fmt(fundTotal) + ' جنيه');
+  st('ds_extra', fmt(extraDown) + ' جنيه (' + Math.round(downPct * 100) + '%)');
+  st('ds_maint', S.maintMode === 'cash' ? fmt(maintCash) + ' جنيه' : 'مضمنة في التمويل');
+  st('ds_total', fmt(grandDown) + ' جنيه');
+  st('ds_loan',  fmt(loanAmt)   + ' جنيه');
+
+  const h = gt('downHint');
+  h.textContent = 'التمويل البنكي المطلوب: ' + fmt(loanAmt) + ' جنيه'; h.className = 'hint ok';
+}
+
+// ════════════════════════════════════════════
+//  CALCULATE
+// ════════════════════════════════════════════
+function getTermYears(age) {
+  const yl = 60 - age;
+  if (S.term === 'auto') return yl;
+  return Math.min(parseInt(S.term), yl);
+}
+
+function calculate() {
+  const age    = gv('age');
+  const basic  = gv('basicSalary');
+  const allow  = gv('allowances');
+  const deduct = gv('deductions');
+  const prop   = gv('propVal');
+  const maint  = gv('maintAmt');
+  const infl   = gv('inflationRate') / 100;
+
+  const sb = gt('statusBox');
+  if (!age || age < 21)  { showStatus('bad', '❌ العمر يجب أن يكون 21 سنة أو أكثر'); hideRes(); return; }
+  if (age >= 60)          { showStatus('bad', '❌ يجب أن يكون العمر أقل من 60 عند التقديم'); hideRes(); return; }
+  if (basic <= 0)         { showStatus('bad', '❌ يرجى إدخال الراتب الأساسي'); hideRes(); return; }
+  if (prop <= 0)          { showStatus('bad', '❌ يرجى إدخال سعر الوحدة السكنية'); hideRes(); return; }
+
+  const gross   = basic + allow;
+  const adjInc  = getAdjustedIncome(gross, S.sector);
+  const effDTI  = getEffectiveDTI(S.sector);
+  const maxPMT_adj = Math.max(adjInc * effDTI - deduct, 0);
+  const years   = getTermYears(age);
+  const months  = years * 12;
+
+  const booking  = gv('bookingFee');
+  const qAmt     = gv('qInstAmt'), qCnt = gv('qCount');
+  const fundPaid = booking + qAmt * qCnt;
+  const downPct  = parseInt(gt('downSlider').value) / 100;
+  const maintCash = S.maintMode === 'cash' ? maint : 0;
+  const totalPropBase = prop + (S.maintMode === 'financed' ? maint : 0);
+  const afterFund = Math.max(totalPropBase - fundPaid, 0);
+  const extraDown = afterFund * downPct;
+  const loanAmt   = afterFund - extraDown;
+  const grandDown = fundPaid + extraDown + maintCash;
+  const totalPropFull = prop + maint;
+  const ltv = totalPropFull > 0 ? loanAmt / totalPropFull : 0;
+
+  // ── Installment ──
+  let instPmt, totalPaid, paymentsArray;
+
+  if (S.instType === 'variable') {
+    const annGrowth = 0.07;
+    instPmt = calcGrowingAnnuityPMT(loanAmt, RATE, annGrowth, months);
+    totalPaid = calcGrowingAnnuityTotalPaid(instPmt, annGrowth, months);
+    // Build payments array for PV calculation
+    paymentsArray = [];
+    const g = annGrowth / 12;
+    for (let i = 0; i < months; i++) paymentsArray.push(instPmt * Math.pow(1 + g, i));
+  } else {
+    instPmt = calcPMT(loanAmt, RATE, months);
+    totalPaid = instPmt * months;
+    paymentsArray = new Array(months).fill(instPmt);
+  }
+
+  const totalInterest = totalPaid - loanAmt;
+  const pctSalary = gross > 0 ? (instPmt / gross) * 100 : 0;
+  const pctAdj    = adjInc > 0 ? (instPmt / adjInc) * 100 : 0;
+  const fits_adj  = instPmt <= maxPMT_adj;
+  const fits_ltv  = ltv <= MAX_LTV;
+
+  // Real value analysis
+  const pvTotal  = infl > 0 ? calcPV_nominal(paymentsArray, infl) : totalPaid;
+  const realPMT  = (yr) => instPmt / Math.pow(1 + infl, yr); // real value of nominal payment after yr years
+  const rb_r5    = S.instType === 'variable'
+    ? instPmt * Math.pow(1.07/1, 5) / Math.pow(1 + infl, 5) // nominal after 5yr escalation, then deflate
+    : realPMT(5);
+  const rb_r10 = S.instType === 'variable'
+    ? instPmt * Math.pow(1.07, 10) / Math.pow(1 + infl, 10)
+    : realPMT(10);
+  const rb_r20 = S.instType === 'variable'
+    ? instPmt * Math.pow(1.07, 20) / Math.pow(1 + infl, 20)
+    : realPMT(Math.min(20, years));
+  const erosion = years > 0 ? (1 - 1 / Math.pow(1 + infl, years)) * 100 : 0;
+  const burden1  = gross > 0 ? (instPmt / gross) * 100 : 0;
+  const burden10 = gross > 0 ? (rb_r10 / gross) * 100 : 0;
+
+  R = { age, gross, adjInc, effDTI, maxPMT_adj, instPmt, loanAmt, grandDown, fundPaid,
+        extraDown, maintCash, prop, maint, totalPropFull, months, years, totalPaid,
+        totalInterest, pctSalary, pctAdj, fits_adj, fits_ltv, downPct, ltv,
+        pvTotal, rb_r5, rb_r10, rb_r20, erosion, burden1, burden10, infl, paymentsArray };
+
+  // ── Fill Tab1 results ──
+  st('r_inst',     fmt(instPmt) + ' جنيه');
+  st('r_loan',     fmt(loanAmt) + ' جنيه');
+  st('r_totaldown',fmt(grandDown) + ' جنيه');
+  st('r_years',    years + ' سنة');
+  st('r_pct',      pctSalary.toFixed(1) + '%');
+  st('r_ltv',      (ltv * 100).toFixed(1) + '%');
+  st('r_total',    fmt(totalPaid) + ' جنيه');
+
+  // Breakdown
+  st('b_prop',     fmt(prop) + ' جنيه');
+  st('b_maint',    fmt(maint) + ' جنيه');
+  st('b_maintMode',S.maintMode === 'cash' ? 'نقدًا (خارج التمويل)' : 'مع التمويل (مُقسّطة)');
+  st('b_totalProp',fmt(totalPropFull) + ' جنيه');
+  st('b_fundPaid', fmt(fundPaid) + ' جنيه');
+  st('b_extraDown',fmt(extraDown) + ' جنيه (' + Math.round(downPct * 100) + '%)');
+  st('b_maintCash',S.maintMode === 'cash' ? fmt(maintCash) + ' جنيه' : 'مضمنة في التمويل');
+  st('b_downTotal',fmt(grandDown) + ' جنيه');
+  const dpPct = totalPropFull > 0 ? (grandDown / totalPropFull * 100) : 0;
+  st('b_downPct',  dpPct.toFixed(1) + '%');
+  st('b_loan',     fmt(loanAmt) + ' جنيه');
+  st('b_ltv',      (ltv * 100).toFixed(1) + '%' + (fits_ltv ? ' ✅' : ' ❌ يتجاوز 80%'));
+  st('b_term',     years + ' سنة (' + months + ' شهر)');
+  st('b_inst',     fmt(instPmt) + ' جنيه');
+  st('b_adjInc',   fmt(adjInc) + ' جنيه');
+  st('b_max40',    fmt(maxPMT_adj) + ' جنيه');
+  st('b_pct',      pctSalary.toFixed(1) + '%');
+  st('b_adjpct',   pctAdj.toFixed(1) + '%');
+  st('b_interest', fmt(totalInterest) + ' جنيه');
+  st('b_totalpaid',fmt(totalPaid) + ' جنيه');
+  st('b_barpct',   pctAdj.toFixed(1) + '%');
+
+  const bw = Math.min(pctAdj / (effDTI * 100) * 100, 100), bar = gt('b_bar');
+  bar.style.width = bw + '%';
+  bar.style.background = bw >= 100 ? '#c0392b' : bw > 87.5 ? '#b8860b' : '#23a455';
+
+  // Real box
+  st('rb_nom1',    fmt(instPmt) + ' جنيه');
+  st('rb_r5',      fmt(rb_r5)   + ' جنيه');
+  st('rb_r10',     fmt(rb_r10)  + ' جنيه');
+  st('rb_r20',     fmt(rb_r20)  + ' جنيه');
+  st('rb_erosion', erosion.toFixed(1) + '%');
+  st('rb_burden1', burden1.toFixed(1) + '%');
+  st('rb_burden10',burden10.toFixed(1) + '%');
+  st('rb_pv',      fmt(pvTotal) + ' جنيه');
+
+  const decBox = gt('rb_decision');
+  const annGrowth = 0.07;
+  if (S.instType === 'fixed') {
+    if (infl > 0.05) {
+      decBox.style.background = '#e8f5ee'; decBox.style.color = '#124d2a';
+      decBox.innerHTML = '✅ <strong>القسط الثابت هو الأفضل في بيئة التضخم المرتفع</strong><br>القسط الحقيقي يتآكل بمرور الوقت — عبء السداد يتراجع فعلياً بالقيم الحقيقية';
+    } else {
+      decBox.style.background = '#fef9ec'; decBox.style.color = '#7a5400';
+      decBox.innerHTML = '⚠️ <strong>القسط الثابت مناسب لكن التضخم منخفض</strong><br>ميزة التآكل التضخمي محدودة — القسط الحقيقي يظل مرتفعاً';
+    }
+  } else {
+    if (annGrowth > infl) {
+      decBox.style.background = '#fdecea'; decBox.style.color = '#922b21';
+      decBox.innerHTML = '⚠️ <strong>القسط المتزايد: ارتفاع اسمي أسرع من التضخم</strong><br>نمو القسط (7%) > التضخم (' + (infl * 100).toFixed(0) + '%) — العبء الحقيقي يتزايد. الأنسب للمقترض إذا توقع نمو دخله بنفس المعدل';
+    } else {
+      decBox.style.background = '#e8f5ee'; decBox.style.color = '#124d2a';
+      decBox.innerHTML = '✅ <strong>القسط المتزايد مقبول — التضخم أعلى من نمو القسط</strong><br>التضخم (' + (infl * 100).toFixed(0) + '%) > نمو القسط (7%) — العبء الحقيقي يتراجع فعلياً';
+    }
+  }
+
+  // Status (Risk-adjusted)
+  if (!fits_ltv) {
+    showStatus('bad', `❌ نسبة التمويل إلى القيمة LTV (${(ltv*100).toFixed(1)}%) تتجاوز الحد المقبول بنكياً (80%). <br>زِد دفعة الاستلام أو راجع سعر الوحدة.`);
+  } else if (!fits_adj) {
+    const ml = calcMaxLoan(maxPMT_adj, RATE, months);
+    const mp = downPct < 1 ? ml / (1 - downPct) : ml;
+    showStatus('bad', `⚠️ القسط (<strong>${fmt(instPmt)} جنيه</strong>) يتجاوز الحد المعدّل ائتمانياً (<strong>${fmt(maxPMT_adj)} جنيه</strong>).<br>أقصى تمويل: <strong>${fmt(ml)} جنيه</strong> · أقصى وحدة: <strong>${fmt(mp)} جنيه</strong>`);
+  } else if (pctAdj > 35) {
+    showStatus('warn', `⚠️ القسط = <strong>${pctAdj.toFixed(1)}%</strong> من الدخل المعدّل — مقبول لكن قريب من الحد. قد يحتاج ضمان إضافي.`);
+  } else {
+    showStatus('ok', `✅ القسط (<strong>${fmt(instPmt)} جنيه</strong>) = <strong>${pctAdj.toFixed(1)}%</strong> من الدخل المعدّل ائتمانياً — ضمن الحدود المسموحة.`);
+  }
+
+  // Risk result panel
+  buildRiskResult(age, gross, adjInc, instPmt, maxPMT_adj, fits_adj, fits_ltv, pctAdj, ltv);
+  buildElig(age, gross, instPmt, maxPMT_adj, fits_adj, pctAdj, fits_ltv);
+  buildYearTable(loanAmt, RATE, months, instPmt, age, infl, S.instType);
+
+  ['resCard', 'realBox', 'bdownCard', 'ytWrap'].forEach(id => gt(id).classList.add('show'));
+  gt('shareBtn').classList.add('show');
+  gt('statusBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ════════════════════════════════════════════
+//  RISK RESULT PANEL
+// ════════════════════════════════════════════
+function buildRiskResult(age, gross, adjInc, instPmt, maxPMT_adj, fits_adj, fits_ltv, pctAdj, ltv) {
+  const rp = getRiskParams(S.sector);
+  const el = gt('riskResult');
+  const verdict = !fits_ltv ? 'rejected' : !fits_adj ? 'rejected' : pctAdj > 35 ? 'marginal' : 'approved';
+  const vText = verdict === 'approved' ? '✅ مقبول — Approved' : verdict === 'marginal' ? '⚠️ هامشي — Marginal' : '❌ مرفوض — Rejected';
+  el.className = 'risk-result show ' + verdict;
+  el.innerHTML = `
+    <h4>${vText}</h4>
+    <div class="rr-row"><span>جهة العمل</span><span style="font-weight:700">${S.sector === 'gov' ? 'حكومي' : S.sector === 'private' ? 'قطاع خاص' : 'مهنة حرة'}</span></div>
+    <div class="rr-row"><span>معامل الاستقرار</span><span style="font-weight:700">${rp.stability.toFixed(2)}</span></div>
+    <div class="rr-row"><span>الدخل المعدّل ائتمانياً</span><span style="font-weight:700">${fmt(adjInc)} جنيه</span></div>
+    <div class="rr-row"><span>الحد الأقصى للقسط (DTI معدّل)</span><span style="font-weight:700">${fmt(maxPMT_adj)} جنيه</span></div>
+    <div class="rr-row"><span>القسط المطلوب</span><span style="font-weight:700">${fmt(instPmt)} جنيه</span></div>
+    <div class="rr-row"><span>نسبة القسط / دخل معدّل</span><span style="font-weight:700">${pctAdj.toFixed(1)}%</span></div>
+    <div class="rr-row"><span>نسبة LTV</span><span style="font-weight:700">${(ltv * 100).toFixed(1)}% ${fits_ltv ? '✅' : '❌'}</span></div>
+  `;
+}
+
+// ════════════════════════════════════════════
+//  ELIGIBILITY BOX
+// ════════════════════════════════════════════
+function buildElig(age, gross, instPmt, maxPMT_adj, fits_adj, pctAdj, fits_ltv) {
+  const eb = gt('eligBox');
+  const checks = [
+    { l: 'العمر (21–59 سنة)', ok: age >= 21 && age < 60, v: age + ' سنة' },
+    { l: 'الراتب موثق', ok: true, v: S.sector === 'gov' ? '✔ حكومي' : '⚠ يُطلب إثبات' },
+    { l: 'القسط ≤ DTI معدّل', ok: pctAdj <= getEffectiveDTI(S.sector) * 100, v: pctAdj.toFixed(1) + '%' },
+    { l: 'القسط ≤ الحد المتاح', ok: fits_adj, v: fmt(maxPMT_adj) + ' جنيه' },
+    { l: 'نسبة LTV ≤ 80%', ok: fits_ltv, v: R ? (R.ltv * 100).toFixed(1) + '%' : '—' },
+    { l: 'لم يُستفد من إسكان مدعوم سابقاً', ok: null, v: 'يُحدده الصندوق' },
+    { l: 'الوحدة جاهزة للتسليم', ok: null, v: 'شرط الصندوق' },
+  ];
+  let html = `<h4 style="color:var(--green)">✅ قائمة شروط الأهلية</h4>`;
+  checks.forEach(c => {
+    const ic = c.ok === true ? '✅' : c.ok === false ? '❌' : '⬜';
+    html += `<div class="elig-row"><span>${ic} ${c.l}</span><span style="font-weight:700;font-size:10.5px">${c.v}</span></div>`;
+  });
+  eb.innerHTML = html;
+  const allOk = fits_adj && fits_ltv && age >= 21 && age < 60;
+  eb.style.background = allOk ? '#eaf5ee' : '#fdecea';
+  eb.style.border = '1px solid ' + (allOk ? '#9ed4b2' : '#f1a9a5');
+  eb.className = 'elig show';
+}
+
+// ════════════════════════════════════════════
+//  YEAR TABLE (with real column)
+// ════════════════════════════════════════════
+function buildYearTable(P, rate, mo, pay, startAge, infl, instType) {
+  const tb = gt('ytBody'); tb.innerHTML = '';
+  let bal = P;
+  const r = rate / 12;
+  const annGrowth = 0.07;
+
+  for (let yr = 1; yr <= Math.ceil(mo / 12); yr++) {
+    let yP = 0, yI = 0, yNomPay = 0;
+    for (let m = 0; m < 12 && (yr - 1) * 12 + m < mo; m++) {
+      const monthIdx = (yr - 1) * 12 + m;
+      const nomPay = instType === 'variable'
+        ? pay * Math.pow(1 + annGrowth / 12, monthIdx)
+        : pay;
+      const interest = bal * r;
+      const princ = Math.min(nomPay - interest, bal);
+      yI += interest; yP += princ; yNomPay += nomPay;
+      bal = Math.max(bal - princ, 0);
+    }
+    const realPay = infl > 0 ? yNomPay / Math.pow(1 + infl, yr) : yNomPay;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="white-space:nowrap">${yr}<br><small style="opacity:.6">عمر ${startAge + yr}</small></td>
+      <td>${fmt(Math.max(bal, 0))}</td>
+      <td>${fmt(yNomPay)}</td>
+      <td class="real-col">${fmt(realPay)}</td>
+      <td>${fmt(yI)}</td>`;
+    tb.appendChild(tr);
+    if (bal <= 1) break;
+  }
+}
+
+// ════════════════════════════════════════════
+//  STATUS HELPERS
+// ════════════════════════════════════════════
+function showStatus(type, html) {
+  const sb = gt('statusBox'); sb.innerHTML = html; sb.className = 'status show ' + type;
+}
+function hideRes() {
+  ['resCard', 'realBox', 'bdownCard', 'ytWrap', 'eligBox', 'riskResult'].forEach(id => gt(id).classList.remove('show'));
+  gt('shareBtn').classList.remove('show');
+}
+
+// ════════════════════════════════════════════
+//  TAB 2: BANK OFFER
+// ════════════════════════════════════════════
+function buildBankOffer() {
+  if (!R) {
+    gt('bankNoData').style.display = 'block';
+    gt('bankCard').classList.remove('show');
+    ['scenCard', 'termCmpCard'].forEach(id => gt(id).style.display = 'none');
+    return;
+  }
+  gt('bankNoData').style.display = 'none';
+  gt('bankCard').classList.add('show');
+  const { instPmt, loanAmt, grandDown, prop, maint, fundPaid, extraDown, maintCash,
+          years, pctAdj, totalPaid, downPct, months, afterFund, age, adjInc, maxPMT_adj, ltv, infl } = R;
+
+  st('bk_inst',    fmt(instPmt) + ' جنيه');
+  st('bk_loan',    fmt(loanAmt) + ' جنيه');
+  st('bk_totaldown',fmt(grandDown) + ' جنيه');
+  st('bk_years',   years + ' سنة');
+  st('bk_ltv',     (ltv * 100).toFixed(1) + '%');
+  st('bk_prop',    fmt(prop) + ' جنيه');
+  st('bk_adjinc',  fmt(adjInc) + ' جنيه');
+  st('bk_maxinst', fmt(maxPMT_adj) + ' جنيه');
+  st('bk_adjpct',  pctAdj.toFixed(1) + '%');
+  st('bk_grand',   fmt(grandDown + totalPaid) + ' جنيه');
+
+  // Scenarios
+  const sb = gt('scenBody'); sb.innerHTML = '';
+  const curPct = Math.round(downPct * 100);
+  [0, 5, 10, 15, 20, 25, 30, 40, 50].forEach(dp => {
+    const totalPropBase = prop + (S.maintMode === 'financed' ? maint : 0);
+    const aF = Math.max(totalPropBase - fundPaid, 0);
+    const ed = aF * (dp / 100), ln = aF - ed;
+    const mc = S.maintMode === 'cash' ? maint : 0;
+    const gd = fundPaid + ed + mc;
+    const inst = calcPMT(ln, RATE, months);
+    const realInst = infl > 0 ? inst / (1 + infl) : inst; // real value after 1 year
+    const tr = document.createElement('tr');
+    if (dp === curPct) tr.className = 'hi';
+    tr.innerHTML = `<td>${dp}%${dp === curPct ? ' ◀' : ''}</td><td>${fmt(gd)}</td><td>${fmt(ln)}</td><td><strong>${fmt(inst)}</strong></td><td class="real-col">${fmt(realInst)}</td>`;
+    sb.appendChild(tr);
+  });
+  gt('scenCard').style.display = 'block';
+
+  // Term comparison
+  const tb = gt('termCmpBody'); tb.innerHTML = '';
+  [10, 15, 20, 25, 30].forEach(y => {
+    const eff = Math.min(y, 60 - age); if (eff <= 0) return;
+    const mo = eff * 12, inst = calcPMT(loanAmt, RATE, mo);
+    const tot = inst * mo, interest = tot - loanAmt;
+    const pvTot = infl > 0 ? calcPV_nominal(new Array(mo).fill(inst), infl) : tot;
+    const tr = document.createElement('tr');
+    if (eff === years) tr.className = 'hi';
+    tr.innerHTML = `<td>${eff} سنة${eff === years ? ' ◀' : ''}</td><td><strong>${fmt(inst)}</strong></td><td>${fmt(interest)}</td><td>${fmt(tot)}</td><td class="real-col">${fmt(pvTot)}</td>`;
+    tb.appendChild(tr);
+  });
+  gt('termCmpCard').style.display = 'block';
+}
+
+// ════════════════════════════════════════════
+//  TAB 3: AFFORDABILITY
+// ════════════════════════════════════════════
+function calcAfford() {
+  const gross  = gv('a_gross'), deduct = gv('a_deduct');
+  const age    = gv('a_age'),   dpct   = (gv('a_down') || 0) / 100;
+  if (gross <= 0 || !age) { gt('affordBox').classList.remove('show'); gt('affordCmpCard').style.display = 'none'; return; }
+
+  const adjInc = getAdjustedIncome(gross, S.affordSector);
+  const avail  = getAdjustedMaxPMT(gross, S.affordSector, deduct);
+  const yl = 60 - age;
+  let ty = S.affordTerm === 'auto' ? yl : Math.min(parseInt(S.affordTerm), yl);
+  if (ty <= 0) { gt('affordBox').classList.remove('show'); return; }
+
+  const mo = ty * 12;
+  const ml = calcMaxLoan(avail, RATE, mo);
+  const mp = dpct < 1 ? ml / (1 - dpct) : ml;
+  const da = mp * dpct;
+  const effDTI = getEffectiveDTI(S.affordSector);
+  const usedPct = avail > 0 && deduct > 0 ? Math.min(deduct / (adjInc * effDTI) * 100, 100) : 0;
+
+  gt('affordBox').classList.add('show');
+  st('af_gross',   fmt(gross) + ' جنيه');
+  st('af_adj',     fmt(adjInc) + ' جنيه (×' + getRiskParams(S.affordSector).reliability + ')');
+  st('af_max40',   fmt(adjInc * effDTI) + ' جنيه (DTI ' + (effDTI * 100).toFixed(0) + '%)');
+  st('af_avail',   fmt(avail) + ' جنيه');
+  st('af_term',    ty + ' سنة (' + mo + ' شهر)');
+  st('af_maxLoan', fmt(ml) + ' جنيه');
+  st('af_maxProp', fmt(mp) + ' جنيه');
+  st('af_down',    fmt(da) + ' جنيه (' + Math.round(dpct * 100) + '%)');
+  st('af_pct',     usedPct.toFixed(0) + '%');
+  const ab = gt('af_bar'); ab.style.width = usedPct + '%';
+  ab.style.background = usedPct >= 100 ? '#c0392b' : usedPct > 70 ? '#b8860b' : '#23a455';
+
+  // Comparison table
+  const cb = gt('affordCmpBody'); cb.innerHTML = '';
+  [10, 15, 20, 25, 30].forEach(y => {
+    const eff = Math.min(y, yl); if (eff <= 0) return;
+    const m2 = eff * 12, ml2 = calcMaxLoan(avail, RATE, m2);
+    const mp2 = dpct < 1 ? ml2 / (1 - dpct) : ml2;
+    const tr = document.createElement('tr');
+    if (eff === ty) tr.className = 'hi';
+    tr.innerHTML = `<td>${eff} سنة${eff === ty ? ' ◀' : ''}</td><td>${fmt(avail)}</td><td>${fmt(ml2)}</td><td>${fmt(mp2)}</td>`;
+    cb.appendChild(tr);
+  });
+  gt('affordCmpCard').style.display = 'block';
+}
+
+// ════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  gt(id).classList.add('active'); el.classList.add('active');
+  if (id === 't2') buildBankOffer();
+  if (id === 't3') calcAfford();
+}
+
+// ════════════════════════════════════════════
+//  SHARE
+// ════════════════════════════════════════════
+function shareWA() {
+  if (!R) return;
+  const rp = getRiskParams(S.sector);
+  const txt =
+    `🏠 *حاسبة الإسكان الاجتماعي - إعلان ١٤*\n` +
+    `_⚠️ نتائج تقديرية للاسترشاد فقط — غير رسمية_\n\n` +
+    `📊 سعر الوحدة: ${fmt(R.prop)} جنيه\n` +
+    `💵 إجمالي المقدم: ${fmt(R.grandDown)} جنيه\n` +
+    `🏦 مبلغ التمويل: ${fmt(R.loanAmt)} جنيه\n` +
+    `📉 LTV: ${(R.ltv * 100).toFixed(1)}%\n` +
+    `📅 مدة السداد: ${R.years} سنة\n` +
+    `💳 القسط الشهري: *${fmt(R.instPmt)} جنيه*\n` +
+    `📈 القسط/دخل معدّل: ${R.pctAdj.toFixed(1)}%\n` +
+    `💰 إجمالي المدفوعات: ${fmt(R.totalPaid)} جنيه\n` +
+    `🔍 إجمالي حقيقي (PV): ${fmt(R.pvTotal)} جنيه\n\n` +
+    `${R.fits_adj && R.fits_ltv ? '✅ مقبول ائتمانياً' : '⚠️ يحتاج مراجعة'}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+
+// ════════════════════════════════════════════
+//  RESET
+// ════════════════════════════════════════════
+function resetAll() {
+  ['age', 'basicSalary', 'propVal'].forEach(id => gt(id).value = '');
+  gt('allowances').value = '0'; gt('deductions').value = '0';
+  gt('bookingFee').value = '15500'; gt('qInstAmt').value = '2600'; gt('qCount').value = '12';
+  gt('maintAmt').value = '15000'; gt('downSlider').value = '0'; gt('inflationRate').value = '12';
+  st('downPctLbl', '0%'); gt('marital').value = 'married';
+  S.term = '20'; S.sector = 'gov'; S.instType = 'fixed'; S.maintMode = 'cash';
+  gt('secPills').querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('on', i === 0));
+  gt('termPills').querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('on', i === 1));
+  gt('instPills').querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('on', i === 0));
+  setMaint('cash'); updateRiskInfo('gov');
+  gt('salaryLive').classList.remove('show');
+  gt('statusBox').className = 'status';
+  gt('shareBtn').classList.remove('show');
+  hideRes(); R = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+updateRiskInfo('gov');
+liveUpdate();
+updateDownSummary();
+</script>
+</body>
+</html>
